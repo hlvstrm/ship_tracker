@@ -1,0 +1,22 @@
+# One entry per ship. Edit this file to add / change ships.
+# mmsi:  the 9-digit AIS ID (look the ship up on marinevesseltraffic.com or vesselfinder.com).
+#        Leave null if you can't find one: the card then shows the home port instead of a live position.
+# classified: true for submarines (they never broadcast), always shows "location classified".
+# home_port must match a name in PORTS in render_cards.py (add ports there if needed).
+# note: optional text for the bottom line when there's no live fix.
+# Max 20 ships. CHECK each ship is still active before gifting, fleets change.
+ships:
+  - {name: QUEEN ELIZABETH, pennant: R08, type: Aircraft carrier,        home_port: Portsmouth, mmsi: null}
+  - {name: PRINCE OF WALES, pennant: R09, type: Aircraft carrier,        home_port: Portsmouth, mmsi: null}
+  - {name: DRAGON,          pennant: D35, type: Air defence destroyer,   home_port: Portsmouth, mmsi: null}
+  - {name: DIAMOND,         pennant: D34, type: Air defence destroyer,   home_port: Portsmouth, mmsi: null}
+  - {name: DEFENDER,        pennant: D36, type: Air defence destroyer,   home_port: Portsmouth, mmsi: null}
+  # Type 23 frigates: VERIFY home port and that each is still in service
+  - {name: LANCASTER,       pennant: F229, type: Anti-submarine frigate, home_port: Portsmouth, mmsi: null}
+  - {name: IRON DUKE,       pennant: F234, type: Anti-submarine frigate, home_port: Portsmouth, mmsi: null}
+  - {name: KENT,            pennant: F78,  type: Anti-submarine frigate, home_port: Portsmouth, mmsi: null}
+  # Submarines: never broadcast AIS
+  - {name: ASTUTE,          pennant: S119, type: Hunter-killer submarine,    home_port: Faslane, classified: true}
+  - {name: ANSON,           pennant: S123, type: Hunter-killer submarine,    home_port: Faslane, classified: true}
+  - {name: VANGUARD,        pennant: S28,  type: Ballistic missile submarine, home_port: Faslane, classified: true}
+  - {name: VICTORIOUS,      pennant: S29,  type: Ballistic missile submarine, home_port: Faslane, classified: true}

@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""
+build_cards.py - turn ships.yaml + positions.json into cards.bin (what the ESP32 downloads).
+
+For each ship:
+  * heard on AIS recently  -> map centred on its last position, "AIS fix: 3h ago"
+  * not heard / sub / no MMSI -> map centred on its home port, honest "position unknown" wording
+Also writes status.json (a tiny backend log). If it cannot build ANY card, it exits with an error
+and leaves the old cards.bin untouched, so the device keeps showing the last good data.
+"""
+import datetime, json, os, sys, time
+import yaml
+import render_cards as rc
+
+rc.OUT = os.environ.get("OUT_DIR", ".")      # where cards.bin / status.json go
+MAX_FIX_AGE = 7 * 24 * 3600                  # a fix older than a week is treated as "not heard"
+
+
+def age_str(sec):
+    if sec < 3600:
+        return "<1h ago"
+    if sec < 48 * 3600:
+        return f"{int(sec // 3600)}h ago"
+    return f"{int(sec // 86400)}d ago"
+
+
+def home_coords(port):
+    for name, lat, lon in rc.PORTS:
+        if name == port.upper():
+            return lat, lon
+    raise ValueError(f"home_port '{port}' is not in PORTS in render_cards.py")
+
+
+def valid_fix(fix):
+    try:
+        lat, lon = float(fix["lat"]), float(fix["lon"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return -90 <= lat <= 90 and -180 <= lon <= 180 and not (lat == 0 and lon == 0)
+
+
+def card_for(ship, positions, now):
+    card = dict(name=ship["name"].upper(), prefix=ship.get("prefix", "HMS"),
+                pennant=ship["pennant"], type=ship["type"])
+    mmsi = str(ship["mmsi"]) if ship.get("mmsi") else None
+    fix = positions.get(mmsi) if (mmsi and not ship.get("classified")) else None
+    if fix and valid_fix(fix) and now - fix.get("heard_at", 0) <= MAX_FIX_AGE:
+        card.update(marker="fix", lat=float(fix["lat"]), lon=float(fix["lon"]),
+                    status_text="AIS fix: " + age_str(now - fix["heard_at"]),
+                    span_km=ship.get("span_km", 1500))
+        return card, True
+    lat, lon = home_coords(ship["home_port"])
+    card.update(marker="home", lat=lat, lon=lon, home_port=ship["home_port"], span_km=ship.get("span_km", 600))
+    if ship.get("classified"):
+        card.update(unknown_text="LOCATION CLASSIFIED", status_text=ship.get("note", "The silent service"))
+    else:
+        card.update(unknown_text="POSITION UNKNOWN", status_text=ship.get("note", "No recent AIS fix"))
+    return card, False
+
+
+def main():
+    now = int(time.time())
+    ships = yaml.safe_load(open("ships.yaml"))["ships"]
+    positions = json.load(open("positions.json")) if os.path.exists("positions.json") else {}
+    os.makedirs(rc.OUT, exist_ok=True)
+
+    cards, with_fix, skipped = [], 0, []
+    for ship in ships:
+        try:
+            card, live = card_for(ship, positions, now)
+            cards.append((card["name"], rc.render_card(card)))
+            with_fix += live
+        except Exception as e:                       # one bad ship must not break the others
+            skipped.append(f"{ship.get('name', '?')}: {e}")
+            print("SKIPPED", skipped[-1], file=sys.stderr)
+
+    if not cards:
+        sys.exit("No cards could be built; leaving the old cards.bin in place.")
+    n, size = rc.write_bin(cards, False, False)
+
+    status = {"built_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+              "cards": n, "bytes": size, "ships_with_ais_fix": with_fix, "skipped": skipped}
+    json.dump(status, open(os.path.join(rc.OUT, "status.json"), "w"), indent=2)
+    print(f"Built {n} cards ({with_fix} with a live AIS fix), {len(skipped)} skipped.")
+
+
+if __name__ == "__main__":
+    main()
