@@ -1,0 +1,51 @@
+name: Update ship cards
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"      # every 6 hours
+  workflow_dispatch:             # also lets you press "Run workflow" by hand
+
+permissions:
+  contents: write                # lets the job commit the new cards.bin
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get install -y fonts-dejavu-core
+      - run: pip install -r requirements.txt
+
+      - name: Restore last known positions (kept in the Actions cache, not in the public repo)
+        uses: actions/cache/restore@v4
+        with:
+          path: positions.json
+          key: positions-${{ github.run_id }}
+          restore-keys: positions-
+
+      - name: Look up ship positions (Pelyr AIS)
+        env:
+          PELYR_API_KEY: ${{ secrets.PELYR_API_KEY }}
+        run: python collector.py
+        continue-on-error: true   # if this fails, the build below still runs with older positions
+
+      - name: Build cards
+        run: python build_cards.py
+
+      - name: Remember positions for next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: positions.json
+          key: positions-${{ github.run_id }}
+
+      - name: Save results
+        run: |
+          git config user.name "ship-bot"
+          git config user.email "ship-bot@users.noreply.github.com"
+          git add cards.bin status.json
+          git diff --cached --quiet || git commit -m "Update cards"
+          git push
