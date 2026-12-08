@@ -50,6 +50,8 @@ def lookup(mmsi, key):
     results = data.get("results", [])
     if not results:
         return None, "not known to Pelyr"
+    if os.environ.get("PELYR_VERBOSE"):
+        print("   record:", json.dumps({k: v for k, v in results[0].items() if k != "position"})[:300])
     pos = results[0].get("position")
     if not pos or pos.get("lat") is None or pos.get("lon") is None:
         return None, "no position in the last 30 days"

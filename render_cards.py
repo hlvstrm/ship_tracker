@@ -144,18 +144,30 @@ def draw_map(lat, lon, span_km, marker):
 
 
 # --------------------------------------------------------- place names -----
-PORTS = [  # (name, lat, lon): small on purpose, add more as you like
+PORTS = [  # (name, lat, lon): add more as you like. home_port in ships.yaml must match one of these.
     ("PORTSMOUTH", 50.80, -1.11), ("DEVONPORT", 50.38, -4.18), ("FASLANE", 56.07, -4.82),
     ("ROSYTH", 56.02, -3.43), ("GIBRALTAR", 36.14, -5.35), ("BAHRAIN", 26.21, 50.60),
     ("NORFOLK VA", 36.95, -76.30), ("MT PLEASANT FI", -51.82, -58.45), ("DUQM", 19.67, 57.70),
+    ("SINGAPORE", 1.26, 103.82), ("DJIBOUTI", 11.60, 43.15), ("AKROTIRI", 34.58, 32.99),
+    ("SYDNEY", -33.85, 151.20), ("FREMANTLE", -32.05, 115.74), ("DIEGO GARCIA", -7.31, 72.41),
 ]
-SEAS = [  # (name, min_lat, max_lat, min_lon, max_lon): checked in order
-    ("ENGLISH CHANNEL", 48.5, 51.2, -5.5, 2.0), ("IRISH SEA", 52.5, 55.0, -6.5, -3.0),
-    ("NORTH SEA", 51.0, 61.0, -3.0, 9.0), ("BALTIC SEA", 53.5, 66.0, 9.0, 30.0),
-    ("NORWEGIAN SEA", 61.0, 72.0, -12.0, 15.0), ("MEDITERRANEAN", 30.0, 46.0, -6.0, 36.0),
-    ("RED SEA", 12.0, 30.0, 32.0, 44.0), ("PERSIAN GULF", 23.0, 31.0, 47.0, 57.0),
-    ("ARABIAN SEA", 5.0, 25.0, 55.0, 78.0), ("NORTH ATLANTIC", 0.0, 65.0, -60.0, -5.0),
-    ("SOUTH ATLANTIC", -60.0, 0.0, -60.0, 15.0), ("CARIBBEAN", 8.0, 25.0, -90.0, -60.0),
+SEAS = [  # (name, min_lat, max_lat, min_lon, max_lon): checked IN ORDER, so specific areas come first
+    ("STRAIT OF HORMUZ", 25.5, 27.2, 55.5, 57.5), ("PERSIAN GULF", 23.0, 31.0, 47.0, 57.0),
+    ("GULF OF OMAN", 22.0, 26.5, 56.0, 62.0), ("GULF OF ADEN", 10.0, 16.0, 43.0, 52.0),
+    ("RED SEA", 12.0, 30.0, 32.0, 44.0), ("ENGLISH CHANNEL", 48.5, 51.2, -5.5, 2.0),
+    ("IRISH SEA", 52.5, 55.0, -6.5, -3.0), ("CELTIC SEA", 49.0, 52.5, -11.0, -5.5),
+    ("BAY OF BISCAY", 43.0, 48.5, -10.0, -1.0), ("NORTH SEA", 51.0, 61.0, -3.0, 9.0),
+    ("BALTIC SEA", 53.5, 66.0, 9.0, 30.0), ("NORWEGIAN SEA", 61.0, 72.0, -12.0, 15.0),
+    ("BARENTS SEA", 68.0, 80.0, 15.0, 55.0), ("BLACK SEA", 40.5, 47.5, 27.0, 42.0),
+    ("MEDITERRANEAN", 30.0, 46.0, -6.0, 36.0), ("ARABIAN SEA", 5.0, 25.0, 55.0, 78.0),
+    ("BAY OF BENGAL", 5.0, 22.0, 80.0, 95.0), ("STRAIT OF MALACCA", 1.0, 7.0, 98.0, 104.0),
+    ("SOUTH CHINA SEA", 0.0, 23.0, 100.0, 121.0), ("EAST CHINA SEA", 24.0, 34.0, 119.0, 129.0),
+    ("SEA OF JAPAN", 33.0, 52.0, 127.0, 142.0), ("PHILIPPINE SEA", 5.0, 30.0, 121.0, 140.0),
+    ("CORAL SEA", -25.0, -10.0, 145.0, 165.0), ("TASMAN SEA", -48.0, -30.0, 150.0, 175.0),
+    ("INDIAN OCEAN", -45.0, 25.0, 45.0, 120.0), ("CARIBBEAN", 8.0, 25.0, -90.0, -60.0),
+    ("NORTH ATLANTIC", 0.0, 65.0, -60.0, -5.0), ("SOUTH ATLANTIC", -60.0, 0.0, -60.0, 15.0),
+    ("WEST PACIFIC", -45.0, 60.0, 120.0, 180.0), ("EAST PACIFIC", -60.0, 60.0, -180.0, -80.0),
+    ("SOUTHERN OCEAN", -90.0, -60.0, -180.0, 180.0),
 ]
 
 

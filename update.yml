@@ -29,6 +29,7 @@ jobs:
       - name: Look up ship positions (Pelyr AIS)
         env:
           PELYR_API_KEY: ${{ secrets.PELYR_API_KEY }}
+          PELYR_VERBOSE: "1"        # prints each ship's record in the log, so wrong MMSIs are easy to spot
         run: python collector.py
         continue-on-error: true   # if this fails, the build below still runs with older positions
 

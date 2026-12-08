@@ -46,7 +46,7 @@ def card_for(ship, positions, now):
     fix = positions.get(mmsi) if (mmsi and not ship.get("classified")) else None
     if fix and valid_fix(fix) and now - fix.get("heard_at", 0) <= MAX_FIX_AGE:
         card.update(marker="fix", lat=float(fix["lat"]), lon=float(fix["lon"]),
-                    status_text="AIS fix: " + age_str(now - fix["heard_at"]),
+                    status_text="Last seen " + age_str(now - fix["heard_at"]),
                     span_km=ship.get("span_km", 1500))
         return card, True
     lat, lon = home_coords(ship["home_port"])
