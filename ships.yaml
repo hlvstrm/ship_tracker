@@ -21,4 +21,4 @@ ships:
   - {name: ST ALBANS,       pennant: F83, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 232002833}
   - {name: KENT,        pennant: F78, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234606000}
   - {name: SUTHERLAND,        pennant: F81, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234639000}
-  - {name: PORTLAND,        pennant: F82, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234627000}
+  - {name: PORTLAND,        pennant: F79, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234627000}
