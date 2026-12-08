@@ -1,22 +1,24 @@
-# One entry per ship. Edit this file to add / change ships.
-# mmsi:  the 9-digit AIS ID (look the ship up on marinevesseltraffic.com or vesselfinder.com).
-#        Leave null if you can't find one: the card then shows the home port instead of a live position.
-# classified: true for submarines (they never broadcast), always shows "location classified".
-# home_port must match a name in PORTS in render_cards.py (add ports there if needed).
+# One entry per ship. Edit this file to add / change ships (max 20; 8 is a good number for a desk display).
+# mmsi:  the 9-digit AIS ID. null = no known MMSI, the card then shows the home port instead of a live position.
+#        Cross-check any MMSI on two sites; warships sometimes have stale, duplicate or spoofed entries.
+# classified: true for submarines (they never broadcast): the card always says "location classified".
+# home_port must match a name in PORTS in render_cards.py.
 # note: optional text for the bottom line when there's no live fix.
-# Max 20 ships. CHECK each ship is still active before gifting, fleets change.
+# Fleet status checked December 2026: re-check before gifting, the fleet changes quickly.
 ships:
-  - {name: QUEEN ELIZABETH, pennant: R08, type: Aircraft carrier,        home_port: Portsmouth, mmsi: null}
-  - {name: PRINCE OF WALES, pennant: R09, type: Aircraft carrier,        home_port: Portsmouth, mmsi: null}
-  - {name: DRAGON,          pennant: D35, type: Air defence destroyer,   home_port: Portsmouth, mmsi: null}
-  - {name: DIAMOND,         pennant: D34, type: Air defence destroyer,   home_port: Portsmouth, mmsi: null}
-  - {name: DEFENDER,        pennant: D36, type: Air defence destroyer,   home_port: Portsmouth, mmsi: null}
-  # Type 23 frigates: VERIFY home port and that each is still in service
-  - {name: LANCASTER,       pennant: F229, type: Anti-submarine frigate, home_port: Portsmouth, mmsi: null}
-  - {name: IRON DUKE,       pennant: F234, type: Anti-submarine frigate, home_port: Portsmouth, mmsi: null}
-  - {name: KENT,            pennant: F78,  type: Anti-submarine frigate, home_port: Portsmouth, mmsi: null}
-  # Submarines: never broadcast AIS
-  - {name: ASTUTE,          pennant: S119, type: Hunter-killer submarine,    home_port: Faslane, classified: true}
-  - {name: ANSON,           pennant: S123, type: Hunter-killer submarine,    home_port: Faslane, classified: true}
-  - {name: VANGUARD,        pennant: S28,  type: Ballistic missile submarine, home_port: Faslane, classified: true}
-  - {name: VICTORIOUS,      pennant: S29,  type: Ballistic missile submarine, home_port: Faslane, classified: true}
+  # Carriers: the flagship and her sister (both have AIS MMSIs confirmed on several sites)
+  - {name: PRINCE OF WALES, pennant: R09, type: Aircraft carrier,       home_port: Portsmouth, mmsi: 235118002}
+  - {name: QUEEN ELIZABETH, pennant: R08, type: Aircraft carrier,       home_port: Portsmouth, mmsi: 235107775}
+  # Type 45 destroyers, Daring Class (all six are Portsmouth-based)
+  - {name: DARING,          pennant: D32, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234585000}
+  - {name: DIAMOND,          pennant: D34, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234569000}
+  - {name: DUNCAN,          pennant: D37, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053411}
+  - {name: DRAGON,          pennant: D35, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053408}
+  - {name: DEFENDER,          pennant: D36, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053421}
+  - {name: DAUNTLESS,       pennant: D33, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234586000}
+  # Type 23 frigates (the five still serving are Devonport-based)
+  - {name: SOMERSET,        pennant: F82, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234635000}
+  - {name: ST ALBANS,       pennant: F83, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 232002833}
+  - {name: KENT,        pennant: F78, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234606000}
+  - {name: SUTHERLAND,        pennant: F81, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234639000}
+  - {name: PORTLAND,        pennant: F82, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234627000}
