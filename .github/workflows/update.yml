@@ -47,6 +47,8 @@ jobs:
         run: |
           git config user.name "ship-bot"
           git config user.email "ship-bot@users.noreply.github.com"
-          git add cards.bin status.json
+          for f in cards.bin status.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
           git diff --cached --quiet || git commit -m "Update cards"
           git push
