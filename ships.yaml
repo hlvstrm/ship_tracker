@@ -1,24 +1,25 @@
-# One entry per ship. Edit this file to add / change ships (max 20; 8 is a good number for a desk display).
-# mmsi:  the 9-digit AIS ID. null = no known MMSI, the card then shows the home port instead of a live position.
-#        Cross-check any MMSI on two sites; warships sometimes have stale, duplicate or spoofed entries.
-# classified: true for submarines (they never broadcast): the card always says "location classified".
+# One entry per ship. Edit this file to add / change ships (max 20).
+# mmsi:  9-digit AIS ID. null = none known: the card shows the home port instead of a live position.
+#        MMSIs marked "unverified" must be checked on the first Action run (see the log, it prints each record).
+# classified: true for submarines (they never broadcast).
 # home_port must match a name in PORTS in render_cards.py.
-# note: optional text for the bottom line when there's no live fix.
-# Fleet status checked December 2026: re-check before gifting, the fleet changes quickly.
+# Fleet status checked December 2026: re-check before gifting.
 ships:
-  # Carriers: the flagship and her sister (both have AIS MMSIs confirmed on several sites)
+  # Carriers (MMSIs confirmed on several sites)
   - {name: PRINCE OF WALES, pennant: R09, type: Aircraft carrier,       home_port: Portsmouth, mmsi: 235118002}
   - {name: QUEEN ELIZABETH, pennant: R08, type: Aircraft carrier,       home_port: Portsmouth, mmsi: 235107775}
-  # Type 45 destroyers, Daring Class (all six are Portsmouth-based)
+  # Type 45 (Daring class) destroyers, all Portsmouth. MMSIs unverified.
   - {name: DARING,          pennant: D32, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234585000}
-  - {name: DIAMOND,          pennant: D34, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234569000}
-  - {name: DUNCAN,          pennant: D37, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053411}
-  - {name: DRAGON,          pennant: D35, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053408}
-  - {name: DEFENDER,          pennant: D36, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053421}
   - {name: DAUNTLESS,       pennant: D33, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234586000}
-  # Type 23 frigates (the five still serving are Devonport-based)
-  - {name: SOMERSET,        pennant: F82, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234635000}
-  - {name: ST ALBANS,       pennant: F83, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 232002833}
-  - {name: KENT,        pennant: F78, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234606000}
-  - {name: SUTHERLAND,        pennant: F81, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234639000}
+  - {name: DIAMOND,         pennant: D34, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234569000}
+  - {name: DRAGON,          pennant: D35, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053408}
+  - {name: DEFENDER,        pennant: D36, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053421}
+  - {name: DUNCAN,          pennant: D37, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053411}
+  # Type 23 frigates, Devonport. MMSIs unverified.
+  - {name: KENT,            pennant: F78, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234606000}
   - {name: PORTLAND,        pennant: F79, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234627000}
+  - {name: SUTHERLAND,      pennant: F81, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234639000}
+  - {name: SOMERSET,        pennant: F82, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234635000}
+  # St Albans: 232002833 is a stale duplicate entry seen on other sites, so left blank until a good MMSI is found
+  # St Albans: Pelyr says 232002833 is "HMS TAMAR" (a 9 m transmitter), so it is rejected. Leave null until a better one is found.
+  - {name: ST ALBANS,       pennant: F83, type: Anti-submarine frigate, home_port: Devonport,  mmsi: null}

@@ -28,11 +28,31 @@ def fetch(mmsi, key):
         return json.load(r)
 
 
+CLASS_LENGTH = {"carrier": 280, "destroyer": 152, "frigate": 133}   # rough metres per class
+
+
+def expected_length(ship_type):
+    t = (ship_type or "").lower()
+    return next((v for k, v in CLASS_LENGTH.items() if k in t), None)
+
+
+def identity_ok(ship, record):
+    """Is this MMSI really that ship? Pelyr's registry knows the name and size it transmits."""
+    reg = record.get("registry") or {}
+    name, length = (reg.get("name") or ""), reg.get("length")
+    if ship["name"].upper() in name.upper():
+        return True, f"name matches '{name}'"
+    exp = expected_length(ship.get("type"))
+    if exp and length and abs(length - exp) / exp <= 0.12:
+        return True, f"size fits the class ({length} m; name '{name}' is generic)"
+    return False, f"REJECTED: Pelyr says this MMSI is '{name}' ({length} m), not {ship['name']}"
+
+
 def parse_ts(ts):
     return datetime.datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
 
 
-def lookup(mmsi, key):
+def lookup(mmsi, key, ship):
     """Returns (position dict or None, note). Raises SystemExit on key problems."""
     for attempt in (1, 2):
         try:
@@ -52,29 +72,36 @@ def lookup(mmsi, key):
         return None, "not known to Pelyr"
     if os.environ.get("PELYR_VERBOSE"):
         print("   record:", json.dumps({k: v for k, v in results[0].items() if k != "position"})[:300])
+    ok, why = identity_ok(ship, results[0])
+    if not ok:
+        return "REJECT", why
     pos = results[0].get("position")
     if not pos or pos.get("lat") is None or pos.get("lon") is None:
         return None, "no position in the last 30 days"
     if pos.get("plausibility") == "low":
         return None, f"position rejected as implausible {pos.get('flags')}"
     return {"lat": pos["lat"], "lon": pos["lon"], "heard_at": int(parse_ts(pos["ts"])),
-            "live": bool(pos.get("live"))}, "live" if pos.get("live") else "last known"
+            "live": bool(pos.get("live"))}, ("live" if pos.get("live") else "last known") + f" ({why})"
 
 
 def main():
     key = os.environ.get("PELYR_API_KEY") or sys.exit("Set PELYR_API_KEY first.")
     ships = yaml.safe_load(open("ships.yaml"))["ships"]
-    todo = [(str(s["mmsi"]), s["name"]) for s in ships if s.get("mmsi") and not s.get("classified")]
+    todo = [(str(s["mmsi"]), s) for s in ships if s.get("mmsi") and not s.get("classified")]
     if not todo:
         sys.exit("No MMSIs in ships.yaml yet.")
 
     old = json.load(open(OUT)) if os.path.exists(OUT) else {}
     found = 0
-    for i, (mmsi, name) in enumerate(todo):
+    for i, (mmsi, ship) in enumerate(todo):
+        name = ship["name"]
         if i:
             time.sleep(GAP_SECONDS)
-        pos, note = lookup(mmsi, key)
-        if pos:
+        pos, note = lookup(mmsi, key, ship)
+        if pos == "REJECT":
+            print(f"{name} ({mmsi}): {note}  -> ignoring this MMSI")
+            old.pop(mmsi, None)                                  # also forget anything stored from it earlier
+        elif pos:
             found += 1
             age_h = (time.time() - pos["heard_at"]) / 3600
             print(f"{name} ({mmsi}): {note}, {age_h:.1f} h old")

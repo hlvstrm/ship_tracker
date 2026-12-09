@@ -13,7 +13,7 @@ import yaml
 import render_cards as rc
 
 rc.OUT = os.environ.get("OUT_DIR", ".")      # where cards.bin / status.json go
-MAX_FIX_AGE = 7 * 24 * 3600                  # a fix older than a week is treated as "not heard"
+MAX_FIX_AGE = 90 * 24 * 3600                 # old sightings are still interesting; beyond 90 days = silent
 
 
 def age_str(sec):
@@ -21,7 +21,9 @@ def age_str(sec):
         return "<1h ago"
     if sec < 48 * 3600:
         return f"{int(sec // 3600)}h ago"
-    return f"{int(sec // 86400)}d ago"
+    if sec < 45 * 86400:
+        return f"{int(sec // 86400)}d ago"
+    return f"{int(sec // (30 * 86400))}mo ago"
 
 
 def home_coords(port):
@@ -46,7 +48,8 @@ def card_for(ship, positions, now):
     fix = positions.get(mmsi) if (mmsi and not ship.get("classified")) else None
     if fix and valid_fix(fix) and now - fix.get("heard_at", 0) <= MAX_FIX_AGE:
         card.update(marker="fix", lat=float(fix["lat"]), lon=float(fix["lon"]),
-                    status_text="Last seen " + age_str(now - fix["heard_at"]),
+                    status_text=("Broadcasting now" if now - fix["heard_at"] < 3 * 3600
+                                 else "Last seen " + age_str(now - fix["heard_at"])),
                     span_km=ship.get("span_km", 1500))
         return card, True
     lat, lon = home_coords(ship["home_port"])
@@ -54,7 +57,7 @@ def card_for(ship, positions, now):
     if ship.get("classified"):
         card.update(unknown_text="LOCATION CLASSIFIED", status_text=ship.get("note", "The silent service"))
     else:
-        card.update(unknown_text="POSITION UNKNOWN", status_text=ship.get("note", "No recent AIS fix"))
+        card.update(unknown_text="RADIO SILENT", status_text=ship.get("note", "No signal on record"))
     return card, False
 
 
