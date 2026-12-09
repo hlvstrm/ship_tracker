@@ -1,0 +1,24 @@
+name: Find MMSIs (manual)
+
+on:
+  workflow_dispatch:             # run by hand from the Actions tab; takes about 10 minutes
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Restore last known positions
+        uses: actions/cache/restore@v4
+        with:
+          path: positions.json
+          key: positions-find-${{ github.run_id }}
+          restore-keys: positions-
+      - name: Search Pelyr for the ships
+        env:
+          PELYR_API_KEY: ${{ secrets.PELYR_API_KEY }}
+        run: python find_mmsi.py
