@@ -61,9 +61,26 @@ def card_for(ship, positions, now):
     return card, False
 
 
+def page2_for(ship, classes):
+    """Facts page: side-view diagram + a few stats. Falls back to the ship's type if no class is given."""
+    cls = classes.get(ship.get("class"), {})
+    stats = []
+    if cls.get("weight"):
+        stats.append(("WEIGHT", str(cls["weight"])))
+    if cls.get("speed"):
+        stats.append(("SPEED", str(cls["speed"])))
+    if ship.get("commissioned"):
+        stats.append(("SINCE", str(ship["commissioned"])))
+    return dict(prefix=ship.get("prefix", "HMS"), pennant=ship["pennant"],
+                title=cls.get("title", ship["type"].upper()), subtitle=cls.get("subtitle", ""),
+                silhouette=cls.get("silhouette") or rc.silhouette_from_type(ship["type"]),
+                length_m=cls.get("length_m"), stats=stats, key=cls.get("key", ""))
+
+
 def main():
     now = int(time.time())
-    ships = yaml.safe_load(open("ships.yaml"))["ships"]
+    data = yaml.safe_load(open("ships.yaml"))
+    ships, classes = data["ships"], data.get("classes", {})
     positions = json.load(open("positions.json")) if os.path.exists("positions.json") else {}
     os.makedirs(rc.OUT, exist_ok=True)
 
@@ -71,7 +88,7 @@ def main():
     for ship in ships:
         try:
             card, live = card_for(ship, positions, now)
-            cards.append((card["name"], rc.render_card(card)))
+            cards.append((card["name"], [rc.render_card(card), rc.render_page2(page2_for(ship, classes))]))
             with_fix += live
         except Exception as e:                       # one bad ship must not break the others
             skipped.append(f"{ship.get('name', '?')}: {e}")
@@ -79,12 +96,12 @@ def main():
 
     if not cards:
         sys.exit("No cards could be built; leaving the old cards.bin in place.")
-    n, size = rc.write_bin(cards, False, False)
+    n, pages, size = rc.write_bin_v2(cards, False, False)
 
     status = {"built_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-              "cards": n, "bytes": size, "ships_with_ais_fix": with_fix, "skipped": skipped}
+              "ships": n, "pages_per_ship": pages, "bytes": size, "ships_with_ais_fix": with_fix, "skipped": skipped}
     json.dump(status, open(os.path.join(rc.OUT, "status.json"), "w"), indent=2)
-    print(f"Built {n} cards ({with_fix} with a live AIS fix), {len(skipped)} skipped.")
+    print(f"Built {n} ships x {pages} pages ({with_fix} with a position), {len(skipped)} skipped, {size} bytes.")
 
 
 if __name__ == "__main__":

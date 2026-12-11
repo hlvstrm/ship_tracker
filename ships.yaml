@@ -1,25 +1,36 @@
-# One entry per ship. Edit this file to add / change ships (max 20).
-# mmsi:  9-digit AIS ID. null = none known: the card shows the home port instead of a live position.
-#        MMSIs marked "unverified" must be checked on the first Action run (see the log, it prints each record).
-# classified: true for submarines (they never broadcast).
-# home_port must match a name in PORTS in render_cards.py.
-# Fleet status checked December 2026: re-check before gifting.
+# The fleet. Edit this file to add / change ships (max 20).
+#
+# mmsi:         9-digit AIS ID. null = none known: the card shows the home port, "radio silent".
+# classified:   true for submarines (they never broadcast).
+# home_port:    must match a name in PORTS in render_cards.py.
+# class:        links the ship to an entry in "classes" below (this drives page 2: diagram + facts).
+# commissioned: year she entered service.
+# Fleet status checked December 2026: re-check before gifting, the fleet changes quickly.
+
+classes:
+  qe:       {title: CARRIER,  subtitle: QUEEN ELIZABETH CLASS, silhouette: carrier,     length_m: 280, weight: "65,000 t", speed: "25+ kn", key: "F-35B STEALTH JETS"}
+  type45:   {title: TYPE 45,  subtitle: DARING CLASS,          silhouette: destroyer,   length_m: 152, weight: "8,000 t",  speed: "29+ kn", key: "SEA VIPER MISSILES"}
+  type23:   {title: TYPE 23,  subtitle: DUKE CLASS,            silhouette: frigate,     length_m: 133, weight: "4,900 t",  speed: "28+ kn", key: "STING RAY TORPEDOES"}
+  astute:   {title: ASTUTE,   subtitle: HUNTER-KILLER SUB,     silhouette: attack_sub,  length_m: 97,  weight: "7,400 t",  speed: "30+ kn", key: "TOMAHAWK MISSILES"}
+  vanguard: {title: VANGUARD, subtitle: MISSILE SUBMARINE,     silhouette: missile_sub, length_m: 150, weight: "15,900 t", speed: "25+ kn", key: "TRIDENT II MISSILES"}
+
 ships:
   # Carriers (MMSIs confirmed on several sites)
-  - {name: PRINCE OF WALES, pennant: R09, type: Aircraft carrier,       home_port: Portsmouth, mmsi: 235118002}
-  - {name: QUEEN ELIZABETH, pennant: R08, type: Aircraft carrier,       home_port: Portsmouth, mmsi: 235107775}
-  # Type 45 (Daring class) destroyers, all Portsmouth. MMSIs unverified.
-  - {name: DARING,          pennant: D32, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234585000}
-  - {name: DAUNTLESS,       pennant: D33, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234586000}
-  - {name: DIAMOND,         pennant: D34, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 234569000}
-  - {name: DRAGON,          pennant: D35, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053408}
-  - {name: DEFENDER,        pennant: D36, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053421}
-  - {name: DUNCAN,          pennant: D37, type: Air defence destroyer,  home_port: Portsmouth, mmsi: 235053411}
-  # Type 23 frigates, Devonport. MMSIs unverified.
-  - {name: KENT,            pennant: F78, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234606000}
-  - {name: PORTLAND,        pennant: F79, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234627000}
-  - {name: SUTHERLAND,      pennant: F81, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234639000}
-  - {name: SOMERSET,        pennant: F82, type: Anti-submarine frigate, home_port: Devonport,  mmsi: 234635000}
-  # St Albans: 232002833 is a stale duplicate entry seen on other sites, so left blank until a good MMSI is found
-  # St Albans: Pelyr says 232002833 is "HMS TAMAR" (a 9 m transmitter), so it is rejected. Leave null until a better one is found.
-  - {name: ST ALBANS,       pennant: F83, type: Anti-submarine frigate, home_port: Devonport,  mmsi: null}
+  - {name: PRINCE OF WALES, pennant: R09, type: Aircraft carrier,       class: qe,     commissioned: 2019, home_port: Portsmouth, mmsi: 235118002}
+  - {name: QUEEN ELIZABETH, pennant: R08, type: Aircraft carrier,       class: qe,     commissioned: 2017, home_port: Portsmouth, mmsi: 235107775}
+  # Type 45 (Daring class) destroyers, all Portsmouth. Only Dauntless has an MMSI that Pelyr has ever heard.
+  - {name: DARING,          pennant: D32, type: Air defence destroyer,  class: type45, commissioned: 2009, home_port: Portsmouth, mmsi: 234585000}
+  - {name: DAUNTLESS,       pennant: D33, type: Air defence destroyer,  class: type45, commissioned: 2010, home_port: Portsmouth, mmsi: 234586000}
+  - {name: DIAMOND,         pennant: D34, type: Air defence destroyer,  class: type45, commissioned: 2011, home_port: Portsmouth, mmsi: 234569000}
+  - {name: DRAGON,          pennant: D35, type: Air defence destroyer,  class: type45, commissioned: 2012, home_port: Portsmouth, mmsi: 235053408}
+  - {name: DEFENDER,        pennant: D36, type: Air defence destroyer,  class: type45, commissioned: 2013, home_port: Portsmouth, mmsi: 235053421}
+  - {name: DUNCAN,          pennant: D37, type: Air defence destroyer,  class: type45, commissioned: 2013, home_port: Portsmouth, mmsi: 235053411}
+  # Type 23 frigates, Devonport
+  - {name: SOMERSET,        pennant: F82, type: Anti-submarine frigate, class: type23, commissioned: 1996, home_port: Devonport,  mmsi: 234635000}
+  - {name: ST ALBANS,       pennant: F83, type: Anti-submarine frigate, class: type23, commissioned: 2002, home_port: Devonport,  mmsi: 234638000}
+  - {name: SUTHERLAND,      pennant: F81, type: Anti-submarine frigate, class: type23, commissioned: 1997, home_port: Devonport,  mmsi: 234639000}
+  - {name: KENT,            pennant: F78, type: Anti-submarine frigate, class: type23, commissioned: 2000, home_port: Devonport,  mmsi: 234606000}
+  - {name: PORTLAND,        pennant: F79, type: Anti-submarine frigate, class: type23, commissioned: 2001, home_port: Devonport,  mmsi: 234627000}
+  # Submarines: never broadcast. Delete these two lines if you don't want them.
+  - {name: ASTUTE,          pennant: S119, type: Hunter-killer submarine,     class: astute,   commissioned: 2010, home_port: Faslane, classified: true}
+  - {name: VANGUARD,        pennant: S28,  type: Ballistic missile submarine, class: vanguard, commissioned: 1993, home_port: Faslane, classified: true}

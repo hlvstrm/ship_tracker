@@ -260,6 +260,114 @@ def render_calibration():
     return img
 
 
+# ------------------------------------------------------- page 2: facts + diagram -----
+# Side-view silhouettes in a 100-wide box: x runs stern (0) to bow (100), y is height above the waterline.
+SIL = {
+    "carrier": dict(
+        polys=[[(4, 0), (0, 8), (0, 11), (86, 11), (93, 12.5), (100, 16), (99.5, 9), (95, 0)],   # hull + ski-jump
+               [(58, 11), (58, 19), (61, 24), (69, 24), (70, 19), (70, 11)],                    # forward island
+               [(32, 11), (32, 16), (34, 20), (42, 20), (44, 16), (44, 11)]],                   # aft island
+        rects=[(63, 24, 64.6, 29), (37, 20, 38.6, 25)]),
+    "destroyer": dict(
+        polys=[[(5, 0), (0, 6), (0, 8), (80, 8), (90, 9.5), (100, 11.5), (97, 5), (91, 0)],
+               [(52, 8), (52, 14), (56, 16), (74, 16), (77, 14), (77, 8)],
+               [(18, 8), (18, 12), (21, 13), (37, 13), (39, 12), (39, 8)],
+               [(42, 8), (43, 13), (49, 13), (50, 8)]],
+        rects=[(63, 16, 65, 23), (84, 8, 89.5, 11)], ellipses=[(59, 22, 69, 28)],
+        lines=[((89.5, 10), (96, 10.5))]),
+    "frigate": dict(
+        polys=[[(4, 0), (0, 6), (0, 8), (82, 8), (92, 9), (99, 11), (96, 5), (91, 0)],
+               [(64, 8), (64, 14), (67, 16), (78, 16), (80, 14), (80, 8)],
+               [(46, 8), (47, 15), (58, 15), (59, 8)],
+               [(18, 8), (18, 13), (21, 14), (40, 14), (42, 13), (42, 8)]],
+        rects=[(70, 16, 71.6, 23), (86, 8, 91, 11)], lines=[((91, 10), (97, 10.5))]),
+    "attack_sub": dict(
+        ellipses=[(2, 1, 98, 13)],
+        polys=[[(58, 12), (59, 21), (68, 21), (70, 12)], [(6, 12), (2, 18), (11, 12)], [(6, 2), (2, -4), (11, 2)]]),
+    "missile_sub": dict(
+        ellipses=[(1, 0, 99, 14)],
+        polys=[[(26, 13), (30, 17), (62, 17), (66, 13)], [(70, 13), (71, 23), (82, 23), (84, 13)],
+               [(5, 13), (1, 19), (10, 13)], [(5, 1), (1, -5), (10, 1)]]),
+}
+
+
+def silhouette_from_type(ship_type):
+    t = (ship_type or "").lower()
+    for key, kind in (("carrier", "carrier"), ("destroyer", "destroyer"), ("frigate", "frigate"),
+                      ("hunter", "attack_sub"), ("ballistic", "missile_sub")):
+        if key in t:
+            return kind
+    return "frigate"
+
+
+def draw_silhouette(d, kind, ox, base, s=1.0):
+    spec = SIL[kind]
+    P = lambda x, y: (ox + x * s, base - y * s)
+    for poly in spec.get("polys", []):
+        d.polygon([P(*p) for p in poly], fill=0)
+    for r in spec.get("rects", []):
+        a, b = P(r[0], r[3]), P(r[2], r[1])
+        d.rectangle([a[0], a[1], b[0], b[1]], fill=0)
+    for e in spec.get("ellipses", []):
+        a, b = P(e[0], e[3]), P(e[2], e[1])
+        d.ellipse([a[0], a[1], b[0], b[1]], fill=0)
+    for a, b in spec.get("lines", []):
+        d.line([P(*a), P(*b)], fill=0, width=1)
+
+
+def render_page2(info):
+    """info: prefix, pennant, title, subtitle, silhouette, length_m, stats [(label,value)], key."""
+    img = Image.new("1", (W, H), 1)
+    d = ImageDraw.Draw(img)
+    d.fontmode = "1"
+    d.rectangle([0, 0, MAP_W - 1, H - 1], outline=0)
+    d.line([(MAP_W + 1, 0), (MAP_W + 1, H)], fill=0)
+    for i in range(0, MAP_W, 20):                                   # same 'tech' ticks as the map
+        d.line([(i, 0), (i, 3)], fill=0)
+        d.line([(i, H - 4), (i, H - 1)], fill=0)
+    d.text((6, 6), "SIDE VIEW", font=font(REG, 9), fill=0)
+
+    ox, base = 11, 62
+    draw_silhouette(d, info["silhouette"], ox, base)
+    for x in range(6, MAP_W - 6, 4):                                # waterline
+        d.point((x, base))
+        d.point((x + 1, base))
+    for x in range(10, MAP_W - 10, 12):                             # ripples
+        d.line([(x, base + 4), (x + 5, base + 4)], fill=0)
+    if info.get("length_m"):                                        # length marker
+        y = base + 24
+        d.line([(ox, y), (ox + 100, y)], fill=0)
+        for x in (ox, ox + 100):
+            d.line([(x, y - 4), (x, y + 4)], fill=0)
+        d.line([(ox, y), (ox + 4, y - 2)], fill=0)
+        d.line([(ox, y), (ox + 4, y + 2)], fill=0)
+        d.line([(ox + 100, y), (ox + 96, y - 2)], fill=0)
+        d.line([(ox + 100, y), (ox + 96, y + 2)], fill=0)
+        label = f"{info['length_m']} m"
+        f = font(BOLD, 10)
+        tw = d.textlength(label, font=f)
+        d.rectangle([MAP_W / 2 - tw / 2 - 3, y - 6, MAP_W / 2 + tw / 2 + 3, y + 6], fill=1)
+        d.text((MAP_W / 2 - tw / 2, y - 6), label, font=f, fill=0)
+
+    x0, x1 = MAP_W + 6, W - 3
+    tw = x1 - x0
+    d.text((x0, 3), f"{info['prefix']}  {info['pennant']}", font=font(REG, 10), fill=0)
+    d.line([(x0, 17), (x1, 17)], fill=0)
+    d.text((x0, 20), info["title"], font=fit(d, info["title"], BOLD, tw, 20, 10), fill=0)
+    if info.get("subtitle"):
+        d.text((x0, 42), info["subtitle"], font=fit(d, info["subtitle"], REG, tw, 10, 8), fill=0)
+    d.line([(x0, 56), (x1, 56)], fill=0)
+    y = 60
+    fr = font(REG, 10)
+    for label, value in info.get("stats", [])[:3]:                  # length is already in the diagram
+        d.text((x0, y), label, font=fr, fill=0)
+        d.text((x1 - d.textlength(value, font=fr), y), value, font=fr, fill=0)
+        y += 12
+    if info.get("key"):                                             # the one interesting thing it carries
+        d.text((x0, 98), info["key"], font=fit(d, info["key"], BOLD, tw, 10, 8), fill=0)
+    return img
+
+
 # -------------------------------------------------------------- export -----
 def to_elecrow_bytes(img, invert, mirror):
     """Landscape 248x122 image -> bytes for Elecrow's EPD_ShowPicture(0,0,248,122,data,BLACK).
@@ -282,6 +390,18 @@ def to_elecrow_bytes(img, invert, mirror):
                 b = (b << 1) | (1 if black else 0)
             out.append(b)
     return bytes(out)
+
+
+def write_bin_v2(ships, invert, mirror):
+    """cards.bin v2 = 'SHI2' + ships(1) + pages(1) + unix time(4) + [ship0 page1, ship0 page2, ship1 page1, ...]."""
+    import time
+    pages = len(ships[0][1])
+    assert all(len(p) == pages for _, p in ships) and 1 <= pages <= 2
+    payload = b"".join(to_elecrow_bytes(img, invert, mirror) for _, imgs in ships for img in imgs)
+    blob = b"SHI2" + bytes([len(ships), pages]) + int(time.time()).to_bytes(4, "little") + payload
+    with open(os.path.join(OUT, "cards.bin"), "wb") as f:
+        f.write(blob)
+    return len(ships), pages, len(blob)
 
 
 def write_header(cards, invert, mirror):
