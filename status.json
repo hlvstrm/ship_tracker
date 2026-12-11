@@ -1,7 +1,8 @@
 {
-  "built_utc": "2026-12-11T15:26:30+00:00",
-  "cards": 13,
-  "bytes": 49175,
+  "built_utc": "2026-12-11T16:28:10+00:00",
+  "ships": 15,
+  "pages_per_ship": 2,
+  "bytes": 113470,
   "ships_with_ais_fix": 4,
   "skipped": []
 }
